@@ -913,6 +913,45 @@ void readWarehouseList(const string &fileName)
     }
 }
 
+void viewInventory(const string &warehouseName)
+{
+    const string fileName = dataFile(warehouseName + ".csv");
+    ifstream in(fileName);
+
+    if (!in.is_open())
+    {
+        cout << "Could not find this warehouse.\n";
+        return;
+    }
+
+    string line;
+    bool isHeader = true;
+
+    while (getline(in, line))
+    {
+        if (isHeader)
+        {
+            isHeader = false;
+            continue;
+        }
+
+        vector<string> fields = parseCSVLine(line);
+
+        if (fields.size() != 7)
+        {
+            cout << "Invalid inventory record.\n";
+            return;
+        }
+
+        for (const string &field : fields)
+        {
+            cout << field << " | ";
+        }
+
+        cout << '\n';
+    }
+}
+
 string generateTemporaryFile()
 {
     string filePath;
@@ -964,6 +1003,15 @@ void deleteLine(const string &id, const string &fileName)
 
         if (!found && fields[0] == id)
         {
+            if (fields[0] == "Item_ID")
+            {
+                cerr << "Cannot delete the CSV header.\n";
+                in.close();
+                temp.close();
+                remove(temporaryFile.c_str());
+                return;
+            }
+
             found = true;
             continue;
         }
@@ -1047,6 +1095,15 @@ void updateItem(const string &fileName, int columnNumber, const string &id, cons
         }
         if (!fields.empty() && fields[0] == id)
         {
+            if (fields[0] == "Item_ID")
+            {
+                cerr << "Cannot edit the CSV header.\n";
+                in.close();
+                out.close();
+                remove(temporaryFile.c_str());
+                return;
+            }
+
             if (fields.size() != 7)
             {
                 cerr << "The matching row does not have 7 columns. It was not modified.\n";
@@ -1415,10 +1472,13 @@ int main()
     }
     else if (choice == 3)
     {
-        string fileName;
-        cout << "fileName (without .csv): ";
-        if (getline(cin, fileName))
-            readWarehouseList(fileName);
+        string warehouseName;
+        cout << "Warehouse name: ";
+
+        if (getline(cin, warehouseName))
+        {
+            viewInventory(trim(warehouseName));
+        }
     }
     else if (choice == 4)
     {
