@@ -1,0 +1,17 @@
+
+# Compiled files
+*.exe
+*.o
+*.obj
+
+# Log files
+*.log
+compile-log.txt
+gcc-log.txt
+compile-output.txt
+
+# Build folders
+build/
+
+# Generated program data
+output/
